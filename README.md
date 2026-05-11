@@ -273,8 +273,43 @@ tofu_data/synthetic/tofu_forget10_embedding_llm_fusion_50.0_42.jsonl
 
 | 字段 | 示例 | 说明 |
 |---|---|---|
-| `forget_loss` | `NPO+GD` | 遗忘目标函数 |
+| `forget_loss` | `NPO+GD` | 遗忘目标函数组合，支持多种 forget 项与 regularization 项的拼接 |
 | `lr` | `1e-5` | retain/普通学习率 |
+
+`forget_loss` 不是固定只有 `NPO+GD`。当前代码在 [trainer/losses.py](trainer/losses.py) 中按字符串包含关系解析该字段，通常采用“**遗忘项 + 正则项**”的组合形式。
+
+可选遗忘项包括：
+
+- `GA`
+- `NPO`
+- `DPO`
+- `ME`
+- `IDK`
+- `LLMU`（特殊分支）
+
+可选正则/保留项包括：
+
+- `GD`
+- `KL`
+- `AP`
+
+因此常见可用组合包括但不限于：
+
+- `NPO+GD`
+- `NPO+KL`
+- `DPO+GD`
+- `ME+GD`
+- `IDK+GD`
+- `IDK+AP`
+- `GA+GD`
+- `LLMU`
+
+一般来说：
+
+- 前半部分控制“如何削弱遗忘样本上的目标知识”；
+- 后半部分控制“如何约束模型保留能力或分布稳定性”。
+
+如果你要新增新的遗忘目标函数组合，可以优先检查 [trainer/losses.py](trainer/losses.py) 中 `get_loss()` 的分支逻辑是否已经支持对应关键字。
 | `forget_lr` | `1e-5` | forget 分支学习率 |
 | `num_epochs` | `5` | 训练轮数 |
 | `batch_size` | `1` | batch size |
